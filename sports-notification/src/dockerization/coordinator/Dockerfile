@@ -5,12 +5,10 @@ FROM openjdk:17-jdk-slim
 WORKDIR /app
 
 # Set environment variables
+# - Region is safe to bake into the image.
+# - Credentials must NEVER be baked into the image; rely on an IAM role (EC2 instance profile)
+#   or provide credentials at runtime via environment variables / ~/.aws (local dev).
 ENV AWS_REGION=us-west-2
-#
-# IMPORTANT: Never bake AWS credentials into an image.
-# Use an IAM role (recommended on AWS) or inject credentials at runtime.
-ENV AWS_ACCESS_KEY_ID=""
-ENV AWS_SECRET_ACCESS_KEY=""
 
 # Update package list and install curl
 RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*

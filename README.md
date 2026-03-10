@@ -175,6 +175,34 @@ The file **AWSTemplate.yaml** defines:
 - **EC2**: Primary coordinator, secondary coordinator, 3 brokers, subscriber instance(s); `t2.micro`, same AMI and key pair.
 - **Security group**: Inbound 22 (SSH), 8080, 8091, 3000; outbound all.
 
+### IAM role (recommended: no access keys anywhere)
+
+This project uses the AWS SDK (EC2) inside the coordinator to discover instance IPs/tags. **Do not use long-lived access keys.** Instead:
+
+- Create an IAM role (instance profile) and attach it to the EC2 instances running the coordinator.
+- Give it the minimum permissions needed (typically `ec2:DescribeInstances` and `ec2:DescribeTags`).
+- The AWS SDK will automatically pick up credentials from the instance profile (via `DefaultCredentialsProvider`).
+
+**Example IAM policy** (attach to the role used as the EC2 instance profile for coordinator instances):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeInstances",
+        "ec2:DescribeTags"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+**Local development** (no EC2): use `~/.aws/credentials` or set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` only when running the app; never commit them.
+
 ### Deploy stack
 
 1. Upload or paste `AWSTemplate.yaml` in **AWS CloudFormation**.
